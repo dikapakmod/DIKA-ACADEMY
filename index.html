@@ -1,1 +1,320 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>DIKA ACADEMY</title>
+<style>
+:root{--panel:#121e30;--panel2:#19283e;--text:#edf4ff;--muted:#a9b8cc;--accent:#62d6b5;--line:#2a3b52}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#0b1220,#101c2e);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{padding:25px 16px 18px;text-align:center;background:#101827;border-bottom:1px solid var(--line)}
+.logo{font-size:29px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--accent)}
+header p{color:var(--muted);margin:8px 0 0}
+main{max-width:850px;margin:auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin:14px 0}
+h2{font-size:20px;margin:0 0 14px}
+label{display:block;color:var(--muted);font-size:14px;margin:12px 0 6px}
+select,button{font:inherit;border-radius:11px;padding:13px;border:1px solid var(--line);width:100%}
+select{background:var(--panel2);color:var(--text)}
+button{background:var(--accent);color:#082019;font-weight:800;border:0;cursor:pointer;margin-top:12px}
+button.secondary,.option{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+.status{padding:10px 12px;background:var(--panel2);border-radius:10px;color:var(--muted);font-size:13px;margin-top:12px}
+.hidden{display:none!important}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.question{font-size:18px;line-height:1.5;margin:18px 0}
+.option{display:block;text-align:left;margin:9px 0;padding:14px;border-radius:12px;font-weight:500}
+.option.selected{border:2px solid var(--accent);background:#1b3a3b}
+.nav{display:flex;gap:8px}
+.nav button{flex:1}
+.progress{height:7px;background:#26364b;border-radius:20px;overflow:hidden;margin-top:14px}
+.progress div{height:100%;background:var(--accent);width:0}
+.score{font-size:42px;font-weight:900;color:var(--accent)}
+.song{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.song a{color:var(--accent);text-decoration:none;font-size:13px;white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(min-width:650px){.selectors{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">DIKA <span>ACADEMY</span></div>
+<p>Belajar, berlatih, dan tingkatkan kemampuanmu.</p>
+</header>
+
+<main>
+<section class="card" id="home">
+<h2>Simulasi Ujian</h2>
+<div class="selectors">
+<div>
+<label for="kelas">Pilih kelas</label>
+<select id="kelas">
+<option value="10">Kelas 10</option>
+<option value="11">Kelas 11</option>
+<option value="12">Kelas 12</option>
+</select>
+</div>
+<div>
+<label for="mapel">Pilih mata pelajaran</label>
+<select id="mapel">
+<option>Biologi</option>
+<option>Matematika</option>
+<option>Sejarah</option>
+<option>Bahasa Indonesia</option>
+<option>Bahasa Inggris</option>
+<option>PPKn</option>
+</select>
+</div>
+</div>
+<div class="status" id="bankStatus"></div>
+<button onclick="startQuiz()">Mulai latihan</button>
+<p class="note">Versi pengembangan: setiap kombinasi kelas dan pelajaran memiliki bank soal terpisah. Target akhir 100 soal unik per pelajaran.</p>
+</section>
+
+<section class="card hidden" id="quiz">
+<div class="topline">
+<span id="quizInfo"></span>
+<strong id="timer">05:00</strong>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+<div class="topline" style="margin-top:12px">
+<span id="counter"></span>
+<span id="answered"></span>
+</div>
+<div class="question" id="questionText"></div>
+<div id="options"></div>
+<div class="nav">
+<button class="secondary" onclick="move(-1)">Sebelumnya</button>
+<button onclick="move(1)">Berikutnya</button>
+</div>
+<button class="secondary" onclick="submitQuiz()">Kumpulkan jawaban</button>
+</section>
+
+<section class="card hidden" id="result">
+<h2>Hasil latihan</h2>
+<div class="score" id="score"></div>
+<p id="resultText"></p>
+<div id="review"></div>
+<button onclick="backHome()">Kembali ke menu</button>
+</section>
+
+<section class="card" id="music">
+<h2>♫ DIKA MUSIC</h2>
+<p class="note">10 lagu bernuansa sedih. Pilih untuk membuka YouTube atau acak lagu.</p>
+<div id="musicList"></div>
+<button onclick="randomSong()">Acak lagu</button>
+</section>
+</main>
+
+<footer>DIKA ACADEMY • Versi pengembangan</footer>
+
+<script>
+const raw={
+"10":{
+"Biologi":[
+["Cabang biologi yang mempelajari hubungan makhluk hidup dengan lingkungannya adalah ...",["Ekologi","Genetika","Anatomi","Taksonomi"],0],
+["Urutan tingkat organisasi kehidupan dari sederhana ke kompleks yang benar adalah ...",["Organ-sel-jaringan","Sel-jaringan-organ","Jaringan-sel-organ","Sel-organ-jaringan"],1],
+["Keanekaragaman tingkat gen ditunjukkan oleh ...",["Kucing dan harimau","Kelapa dan pinang","Mangga manalagi dan mangga golek","Padi dan jagung"],2]],
+"Matematika":[
+["Jika 2x + 7 = 19, nilai x adalah ...",["5","6","7","8"],1],
+["Hasil dari 3² + 4² adalah ...",["12","20","25","49"],2],
+["Suku ke-5 barisan aritmetika 3, 7, 11, ... adalah ...",["15","17","19","21"],2]],
+"Sejarah":[
+["Historiografi adalah kegiatan ...",["Mengumpulkan artefak","Menulis kisah sejarah","Menggali fosil","Membuat peta"],1],
+["Sumber sejarah berupa prasasti termasuk sumber ...",["Lisan","Benda/tertulis","Tradisi","Sekunder saja"],1],
+["Konsep kronologi membantu sejarawan memahami ...",["Urutan waktu peristiwa","Lokasi tambang","Struktur bahasa","Jumlah penduduk"],0]],
+"Bahasa Indonesia":[
+["Gagasan utama dalam sebuah paragraf disebut ...",["Ide pokok","Kata rujukan","Konjungsi","Ilustrasi"],0],
+["Teks laporan hasil observasi menyajikan informasi berdasarkan ...",["Khayalan","Pengamatan sistematis","Pendapat tanpa data","Dialog tokoh"],1],
+["Kalimat definisi biasanya ditandai penggunaan kata ...",["Tetapi","Adalah","Agar","Kemudian"],1]],
+"Bahasa Inggris":[
+["Choose the correct simple present sentence.",["They plays football","They play football","They playing football","They played football every day"],1],
+["The opposite of 'ancient' is ...",["Old","Historic","Modern","Traditional"],2],
+["Complete: 'I ___ a student.'",["am","is","are","be"],0]],
+"PPKn":[
+["Pancasila berkedudukan sebagai ...",["Dasar negara","Lagu nasional","Lambang daerah","Peraturan sekolah"],0],
+["Norma yang bersumber dari hati nurani manusia disebut norma ...",["Agama","Kesusilaan","Kesopanan","Hukum"],1],
+["Contoh perilaku sesuai sila ketiga Pancasila adalah ...",["Memaksakan pendapat","Mengutamakan persatuan","Bersikap boros","Melanggar aturan"],1]]
+},
+"11":{
+"Biologi":[
+["Proses pembentukan sel kelamin melalui pembelahan reduksi disebut ...",["Mitosis","Meiosis","Amitosis","Fragmentasi"],1],
+["Hormon insulin dihasilkan oleh bagian pankreas yang disebut ...",["Pulau Langerhans","Alveolus","Nefron","Vili"],0],
+["Pada tumbuhan, jaringan yang mengangkut hasil fotosintesis adalah ...",["Xilem","Floem","Epidermis","Kambium"],1]],
+"Matematika":[
+["Turunan pertama dari f(x)=x³ adalah ...",["x²","2x","3x²","3x"],2],
+["Nilai sin 30° adalah ...",["0","1/2","√2/2","1"],1],
+["Jika matriks A berordo 2×3, banyak elemennya adalah ...",["5","6","8","9"],1]],
+"Sejarah":[
+["Organisasi Budi Utomo berdiri pada tahun ...",["1908","1912","1920","1928"],0],
+["Sumpah Pemuda diikrarkan pada ...",["20 Mei 1908","28 Oktober 1928","17 Agustus 1945","1 Juni 1945"],1],
+["Trias van Deventer meliputi edukasi, irigasi, dan ...",["Transmigrasi","Emigrasi","Industrialisasi","Nasionalisasi"],1]],
+"Bahasa Indonesia":[
+["Unsur intrinsik yang menunjukkan pesan cerita disebut ...",["Tema","Amanat","Alur","Latar"],1],
+["Kalimat yang berisi pendapat disertai alasan disebut ...",["Argumentasi","Deskripsi","Narasi","Eksposisi definisi"],0],
+["Kata penghubung sebab-akibat adalah ...",["Meskipun","Karena","Namun","Sementara"],1]],
+"Bahasa Inggris":[
+["Choose the correct passive form: 'They built the bridge.'",["The bridge is built by them","The bridge was built by them","The bridge built them","The bridge has build"],1],
+["If I had more time, I ___ another book.",["will read","would read","read","am reading"],1],
+["The closest meaning of 'reluctant' is ...",["Unwilling","Excited","Certain","Careless"],0]],
+"PPKn":[
+["Lembaga negara yang berwenang mengubah dan menetapkan UUD adalah ...",["DPR","MPR","MA","BPK"],1],
+["Prinsip negara hukum mengandung makna bahwa ...",["Penguasa di atas hukum","Semua warga dan pemerintah tunduk pada hukum","Hukum berlaku untuk warga saja","Keputusan pribadi paling utama"],1],
+["Contoh pelaksanaan demokrasi di sekolah adalah ...",["Pemilihan ketua OSIS","Memaksakan ketua kelas","Mengabaikan musyawarah","Melarang kritik"],0]]
+},
+"12":{
+"Biologi":[
+["Dalam persilangan AaBb × AaBb, peluang keturunan bergenotipe aabb adalah ...",["1/4","1/8","1/16","3/16"],2],
+["Molekul yang membawa informasi genetik pada sebagian besar makhluk hidup adalah ...",["Protein","DNA","Lipid","Glukosa"],1],
+["Seleksi alam menurut teori evolusi menyebabkan ...",["Semua individu berubah serentak","Individu dengan sifat adaptif lebih mungkin bertahan dan bereproduksi","Organisme memilih mutasi","Tidak ada variasi populasi"],1]],
+"Matematika":[
+["Nilai integral tak tentu ∫2x dx adalah ...",["x² + C","2x² + C","x + C","x³ + C"],0],
+["Jika f(x)=2x+1, maka invers f⁻¹(x) adalah ...",["2x-1","(x-1)/2","(x+1)/2","1-2x"],1],
+["Peluang muncul jumlah mata dadu 7 saat dua dadu dilempar adalah ...",["1/12","1/6","1/4","1/3"],1]],
+"Sejarah":[
+["Peristiwa yang menandai berakhirnya pendudukan Jepang di Indonesia adalah ...",["Perjanjian Linggarjati","Proklamasi Kemerdekaan","Konferensi Meja Bundar","Agresi Militer II"],1],
+["Konferensi Asia Afrika tahun 1955 diselenggarakan di ...",["Jakarta","Bandung","Bogor","Yogyakarta"],1],
+["Reformasi di Indonesia dimulai pada tahun ...",["1965","1971","1998","2004"],2]],
+"Bahasa Indonesia":[
+["Karya ilmiah harus didasarkan pada ...",["Data dan metode yang dapat dipertanggungjawabkan","Pendapat pribadi saja","Cerita rekaan","Rumor"],0],
+["Bagian karya ilmiah yang memuat ringkasan isi secara singkat disebut ...",["Daftar pustaka","Abstrak","Lampiran","Indeks"],1],
+["Kritik yang baik terhadap karya sastra seharusnya ...",["Menyerang penulis","Memuat penilaian dengan alasan dan bukti","Hanya berisi pujian","Tidak menyebut unsur karya"],1]],
+"Bahasa Inggris":[
+["Choose the correct conditional sentence type 3.",["If I study, I pass","If I studied, I would pass","If I had studied, I would have passed","If I study, I will pass"],2],
+["The purpose of an analytical exposition text is to ...",["Retell past events","Persuade readers that an idea is important","Describe a person","Explain how to make something"],1],
+["Complete: 'The report ___ by the committee yesterday.'",["is approved","was approved","has approve","approves"],1]],
+"PPKn":[
+["Salah satu ciri sistem pemerintahan presidensial adalah ...",["Presiden bertanggung jawab kepada parlemen","Presiden menjadi kepala negara sekaligus kepala pemerintahan","Perdana menteri memimpin kabinet","Masa jabatan presiden tidak dibatasi konstitusi"],1],
+["Perlindungan HAM dalam UUD 1945 terutama diatur secara khusus dalam ...",["Bab XA","Bab I","Aturan Peralihan","Penjelasan umum"],0],
+["Sikap warga negara dalam menghadapi keberagaman sebaiknya mengutamakan ...",["Diskriminasi","Toleransi dan penghormatan","Pemaksaan budaya","Pengucilan kelompok"],1]]
+}
+};
+
+const banks=raw;
+let questions=[],answers={},index=0,seconds=300,timerId=null,currentGrade="",currentSubject="";
+const $=id=>document.getElementById(id);
+
+function updateStatus(){
+let g=$("kelas").value,s=$("mapel").value,n=banks[g][s].length;
+$("bankStatus").textContent=`Kelas ${g} • ${s}: ${n}/100 soal tersedia. Bank soal masih dalam tahap pengisian.`;
+}
+$("kelas").onchange=updateStatus;
+$("mapel").onchange=updateStatus;
+updateStatus();
+
+function startQuiz(){
+currentGrade=$("kelas").value;
+currentSubject=$("mapel").value;
+questions=[...banks[currentGrade][currentSubject]].sort(()=>Math.random()-.5);
+answers={};
+index=0;
+seconds=questions.length===100?3600:Math.max(300,questions.length*60);
+$("home").classList.add("hidden");
+$("result").classList.add("hidden");
+$("quiz").classList.remove("hidden");
+$("quizInfo").textContent=`Kelas ${currentGrade} • ${currentSubject}`;
+renderQuestion();
+clearInterval(timerId);
+timerId=setInterval(tick,1000);
+}
+
+function tick(){
+seconds--;
+let m=String(Math.floor(seconds/60)).padStart(2,"0");
+let s=String(seconds%60).padStart(2,"0");
+$("timer").textContent=m+":"+s;
+if(seconds<=0)submitQuiz();
+}
+
+function renderQuestion(){
+let q=questions[index];
+$("counter").textContent=`Soal ${index+1} dari ${questions.length}`;
+$("answered").textContent=`Terjawab: ${Object.keys(answers).length}`;
+$("questionText").textContent=q[0];
+$("options").innerHTML="";
+q[1].forEach((opt,i)=>{
+let b=document.createElement("button");
+b.className="option"+(answers[index]===i?" selected":"");
+b.textContent=String.fromCharCode(65+i)+". "+opt;
+b.onclick=()=>{answers[index]=i;renderQuestion()};
+$("options").appendChild(b);
+});
+$("progressBar").style.width=((index+1)/questions.length*100)+"%";
+}
+
+function move(step){
+index=Math.max(0,Math.min(questions.length-1,index+step));
+renderQuestion();
+}
+
+function submitQuiz(){
+clearInterval(timerId);
+let correct=0;
+questions.forEach((q,i)=>{if(answers[i]===q[2])correct++});
+let score=Math.round(correct/questions.length*100);
+$("quiz").classList.add("hidden");
+$("result").classList.remove("hidden");
+$("score").textContent=score;
+$("resultText").textContent=`Benar ${correct} dari ${questions.length} soal • Kelas ${currentGrade} ${currentSubject}.`;
+let r=$("review");
+r.innerHTML="<h3>Koreksi jawaban</h3>";
+questions.forEach((q,i)=>{
+let p=document.createElement("p");
+p.className="note";
+p.textContent=`${i+1}. ${q[0]} | Kunci: ${String.fromCharCode(65+q[2])}. ${q[1][q[2]]} | Jawabanmu: ${answers[i]===undefined?"Belum dijawab":String.fromCharCode(65+answers[i])}`;
+r.appendChild(p);
+});
+}
+
+function backHome(){
+$("result").classList.add("hidden");
+$("home").classList.remove("hidden");
+updateStatus();
+}
+
+const songs=[
+["Someone You Loved","Lewis Capaldi"],
+["Another Love","Tom Odell"],
+["The Night We Met","Lord Huron"],
+["Let Her Go","Passenger"],
+["When I Was Your Man","Bruno Mars"],
+["Photograph","Ed Sheeran"],
+["All I Want","Kodaline"],
+["Arcade","Duncan Laurence"],
+["Dancing With Your Ghost","Sasha Alex Sloan"],
+["Heather","Conan Gray"]
+];
+
+function songUrl(s){
+return "https://www.youtube.com/results?search_query="+encodeURIComponent(s[0]+" "+s[1]);
+}
+
+function renderMusic(){
+$("musicList").innerHTML="";
+songs.forEach((s,i)=>{
+let row=document.createElement("div");
+row.className="song";
+let name=document.createElement("span");
+name.textContent=`${i+1}. ${s[0]} — ${s[1]}`;
+let a=document.createElement("a");
+a.href=songUrl(s);
+a.target="_blank";
+a.rel="noopener";
+a.textContent="YouTube ↗";
+row.append(name,a);
+$("musicList").appendChild(row);
+});
+}
+
+function randomSong(){
+let s=songs[Math.floor(Math.random()*songs.length)];
+window.open(songUrl(s),"_blank","noopener");
+}
+renderMusic();
+</script>
+</body>
+</html>
